@@ -152,6 +152,7 @@
             <div class="key-box">
                 <span id="finalKey">SECURE FETCHING...</span>
             </div>
+            <p class="card-p" id="validityNotice" role="status" aria-live="polite"></p>
 
             <button class="btn" id="copyBtn" onclick="copyKey()">
                 COPY TO CLIPBOARD
@@ -172,11 +173,27 @@
 </div>
 
 <script>
+    function showRequestedValidity() {
+        const labels = { "1": "1 Day", "7": "7 Days", "15": "15 Days", "30": "30 Days", "lifetime": "Lifetime" };
+        const params = new URLSearchParams(window.location.search);
+        const requested = params.get("durationDays") || "1";
+        const duration = Object.prototype.hasOwnProperty.call(labels, requested) ? requested : "1";
+        const notice = document.getElementById("validityNotice");
+        if (!notice) return;
+
+        if (duration === "1") {
+            notice.textContent = "Selected validity: 1 Day. This uses the original compatible daily key format.";
+        } else {
+            notice.textContent = "Requested validity: " + labels[duration] + ". EXPERIMENTAL: the Android app's protected verifier has not been changed, so the key may still follow its original 24-hour validation.";
+        }
+    }
+
     async function checkSecurity() {
         // Direct key generation is enabled: no source=official parameter or
         // short-link redirect is required to access the generator.
         document.getElementById('mainContainer').style.display = "block";
         document.getElementById('bypassContainer').style.display = "none";
+        showRequestedValidity();
         await generateLockedKey();
     }
 

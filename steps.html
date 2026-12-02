@@ -276,10 +276,10 @@
 
     <div class="card">
         <h2>Complete Step 1</h2>
-        <p class="card-p">Click the button below to continue. Your key will be valid for 24 hours and locked to your device.</p>
+        <p class="card-p" id="requestedValidityCopy">Click the button below to continue. Your key will be valid for 24 hours and locked to your device.</p>
 
         <div class="features">
-            <div class="feature">Valid for 24 hours</div>
+            <div class="feature" id="requestedValidityFeature">Valid for 24 hours</div>
             <div class="feature">1 verification step</div>
             <div class="feature">Device-locked key</div>
             <div class="feature">Auto-saved in app</div>
@@ -303,6 +303,21 @@
 </div>
 
 <script>
+    (function showRequestedValidity() {
+        const labels = { "1": "1 Day", "7": "7 Days", "15": "15 Days", "30": "30 Days", "lifetime": "Lifetime" };
+        const params = new URLSearchParams(window.location.search);
+        const requested = params.get("durationDays") || "1";
+        const duration = Object.prototype.hasOwnProperty.call(labels, requested) ? requested : "1";
+        const copy = document.getElementById("requestedValidityCopy");
+        const feature = document.getElementById("requestedValidityFeature");
+        if (duration === "1") return;
+
+        if (copy) {
+            copy.textContent = "Requested validity: " + labels[duration] + ". This selection is experimental; the Android app's protected verifier has not been updated and may still enforce its original 24-hour rule.";
+        }
+        if (feature) feature.textContent = "Requested: " + labels[duration] + " (experimental)";
+    })();
+
     function continueToStep() {
         const btn = document.getElementById('continueBtn');
         btn.disabled = true;
